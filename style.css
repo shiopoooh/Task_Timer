@@ -1,0 +1,535 @@
+:root {
+            --bg-main: #f8fafc;
+            --bg-sidebar: #ffffff;
+            --border-color: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --accent-color: #3b82f6;
+            --accent-hover: #2563eb;
+            --danger-color: #ef4444;
+            --danger-hover: #dc2626;
+            --success-color: #10b981;
+            --success-hover: #059669;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* スマホ用ハンバーガーボタン（デフォルト非表示） */
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            z-index: 1100;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            width: 44px;
+            height: 44px;
+            font-size: 1.4rem;
+            cursor: pointer;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s;
+        }
+        .menu-toggle:hover {
+            background-color: var(--accent-hover);
+        }
+
+        /* スマホ用背景暗幕（デフォルト非表示） */
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(2px);
+            z-index: 950;
+        }
+
+        /* 左サイドバー */
+        #sidebar {
+            width: 340px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.4rem;
+            margin-bottom: 16px;
+            font-weight: 700;
+        }
+
+        .category-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        input[type="text"], input[type="date"], input[type="number"] {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        input[type="text"]:focus, input[type="date"]:focus, input[type="number"]:focus {
+            border-color: var(--accent-color);
+        }
+
+        input[type="color"] {
+            width: 40px;
+            height: 38px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            cursor: pointer;
+            padding: 0;
+            background: none;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-primary { background-color: var(--accent-color); color: white; }
+        .btn-primary:hover { background-color: var(--accent-hover); }
+        .btn-danger { background-color: var(--danger-color); color: white; }
+        .btn-danger:hover { background-color: var(--danger-hover); }
+        .btn-success { background-color: var(--success-color); color: white; }
+        .btn-success:hover { background-color: var(--success-hover); }
+        .btn-secondary { background-color: #e2e8f0; color: var(--text-main); }
+        .btn-secondary:hover { background-color: #cbd5e1; }
+
+        .category-list-container {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .category-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 24px;
+            cursor: pointer;
+            border-left: 4px solid transparent;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .category-item:hover {
+            background-color: #f8fafc;
+        }
+
+        .category-item.active {
+            background-color: #eff6ff;
+            border-left-color: var(--accent-color);
+        }
+
+        .category-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .color-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .category-name {
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 0.95rem;
+        }
+
+        .category-time {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-left: auto;
+            padding-right: 8px;
+            white-space: nowrap;
+        }
+
+        .quick-timer-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s;
+        }
+        .quick-timer-btn:hover { background-color: #e2e8f0; }
+
+        .sidebar-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 8px;
+        }
+        .sidebar-footer .btn {
+            flex: 1;
+            font-size: 0.8rem;
+            padding: 6px;
+        }
+
+        /* 右メイン領域 */
+        #main {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            height: 100%;
+        }
+
+        .placeholder-message {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--text-muted);
+            gap: 10px;
+            text-align: center;
+        }
+
+        .detail-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 16px;
+        }
+
+        .detail-title-area {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .detail-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .detail-total {
+            font-size: 1rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* タイマーカード */
+        .timer-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            margin-bottom: 24px;
+        }
+
+        .timer-status {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .status-running { color: var(--success-color); animation: pulse 2s infinite; }
+        .status-stopped { color: var(--text-muted); }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .timer-display {
+            font-size: 3.5rem;
+            font-weight: 700;
+            font-family: monospace;
+        }
+
+        .timer-controls {
+            width: 100%;
+            max-width: 240px;
+        }
+        .timer-controls .btn {
+            width: 100%;
+            padding: 12px;
+            font-size: 1.05rem;
+        }
+
+        /* メモ & 履歴セクション */
+        .section-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 80px;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            resize: none;
+            font-family: inherit;
+            outline: none;
+        }
+        textarea:focus {
+            border-color: var(--accent-color);
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .history-item {
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 12px;
+        }
+        .history-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .history-meta {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .history-date { color: var(--text-main); }
+        .history-duration { color: var(--accent-color); }
+        
+        .history-notes {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* 編集用フォーム */
+        .edit-form {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .edit-form input[type="text"] {
+            font-size: 1.4rem;
+            font-weight: 700;
+            padding: 4px 8px;
+        }
+
+        /* 手動入力エリア */
+        .manual-form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .manual-form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .manual-form-group label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        /* -------------------------------------------
+           📱 レレスポンシブ・スマートフォン対応 (タブレット・スマホ用)
+        ------------------------------------------- */
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: flex; /* スマホのみハンバーガーボタンを表示 */
+            }
+
+            /* サイドバーを画面左外に隠す */
+            #sidebar {
+                position: fixed;
+                left: -340px;
+                top: 0;
+                z-index: 1000;
+                height: 100%;
+                box-shadow: 4px 0 20px rgba(15, 23, 42, 0.15);
+                transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+
+            /* body に特定クラスがついている時だけ開く・暗幕を出す */
+            body.sidebar-open #sidebar {
+                left: 0;
+            }
+            body.sidebar-open .overlay {
+                display: block;
+            }
+
+            /* メイン画面の余白調整（上部にハンバーガーボタンが来るためスペースを空ける） */
+            #main {
+                padding: 80px 16px 24px 16px;
+            }
+
+            .detail-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+            .detail-header div[style*="display:flex"] {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .timer-display {
+                font-size: 2.6rem; /* 文字のはみ出し防止 */
+            }
+
+            .manual-form-grid {
+                grid-template-columns: 1fr; /* 手動入力を縦並びに */
+            }
+        }
+
+/* 達成通知 */
+.achievement-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(30, 40, 60, 0.45);
+    padding: 20px;
+    animation: achievementFade 0.3s ease;
+}
+
+.achievement-card {
+    position: relative;
+    width: 100%;
+    max-width: 360px;
+    padding: 30px 20px;
+    border-radius: 24px;
+    background: white;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+    animation: achievementPop 0.4s ease;
+}
+
+.achievement-card img {
+    width: 160px;
+    height: 160px;
+    object-fit: contain;
+    margin-bottom: 15px;
+}
+
+.achievement-card h2 {
+    color: #648fcb;
+    font-size: 24px;
+    margin: 10px 0;
+}
+
+.achievement-card p {
+    color: #666;
+    margin-bottom: 24px;
+}
+
+.achievement-close {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    border: none;
+    background: none;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+.achievement-button {
+    padding: 12px 30px;
+    border: none;
+    border-radius: 30px;
+    background: #8bb9ed;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+@keyframes achievementFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes achievementPop {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
