@@ -4,22 +4,47 @@ const achievementMilestones = [
     {
         minutes: 30,
         message: '30分達成！',
-        comment: 'よく頑張りました！'
+        comment: 'よく頑張りました！まずは一歩前進です♪'
     },
     {
         minutes: 60,
         message: '1時間達成！',
-        comment: 'すごい！集中できていますね！'
+        comment: 'すごい！集中力ばっちりですね！'
     },
     {
         minutes: 90,
         message: '90分達成！',
-        comment: 'ここまで続けられてえらい！'
+        comment: 'ここまで続けられてえらい！努力が積み重なっています♪'
     },
     {
         minutes: 120,
         message: '2時間達成！',
-        comment: '本当にお疲れさま！'
+        comment: 'もう2時間も頑張ったの！？本当にすごい！'
+    },
+    {
+        minutes: 150,
+        message: '2時間30分達成！',
+        comment: 'あと少しで3時間！ここまでの頑張りが素敵です！'
+    },
+    {
+        minutes: 180,
+        message: '3時間達成！',
+        comment: '3時間達成おめでとう！今日のあなたは最強です！'
+    },
+    {
+        minutes: 240,
+        message: '4時間達成！',
+        comment: '4時間も頑張れるなんてすごい！自分をたくさん褒めてあげてね♪'
+    },
+    {
+        minutes: 300,
+        message: '5時間達成！',
+        comment: 'ここまで頑張ったあなたに拍手！本当にお疲れさま！'
+    },
+    {
+        minutes: 360,
+        message: '6時間達成！',
+        comment: '祝・6時間達成！！素晴らしい努力です！今日は胸を張って休んでね♡'
     }
 ];
 
