@@ -412,6 +412,22 @@
         /* -------------------------------------------
            📱 レレスポンシブ・スマートフォン対応 (タブレット・スマホ用)
         ------------------------------------------- */
+        @media (min-width: 769px) {
+            #sidebar {
+                position: static;
+                left: 0;
+                display: flex;
+                flex-direction: column;  /* 中身を縦に並べる */
+                width: 300px;            /* サイドバーの幅 */
+                flex-shrink: 0;
+                box-sizing: border-box;
+            }
+
+            .menu-toggle {
+                display: none;
+            }
+        }
+
         @media (max-width: 768px) {
             .menu-toggle {
                 display: flex; /* スマホのみハンバーガーボタンを表示 */
