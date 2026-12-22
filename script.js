@@ -24,41 +24,49 @@ const achievementMilestones = [
 ];
 
 // 達成通知を表示
+let achievementTimer;
+
 function showAchievement(achievement) {
-    let popup = document.getElementById('achievement-popup');
+  let popup = document.getElementById('achievement-popup');
 
-    if (!popup) {
-        popup = document.createElement('div');
-        popup.id = 'achievement-popup';
-        popup.className = 'achievement-overlay';
-        document.body.appendChild(popup);
-    }
+  if (!popup) {
+    popup = document.createElement('div');
+    popup.id = 'achievement-popup';
+    popup.className = 'achievement-overlay';
+    document.body.appendChild(popup);
+  }
 
-    popup.innerHTML = `
-        <div class="achievement-card">
-            <button class="achievement-close"
-                onclick="closeAchievement()">×</button>
+  popup.innerHTML = `
+    <div class="achievement-card">
+      <button class="achievement-close"
+        onclick="closeAchievement()">×</button>
 
-            <img src="images/img01.jpg" alt="お祝いイラスト">
+      <img src="images/img01.png" alt="お祝いイラスト">
 
-            <h2>${achievement.message}</h2>
-            <p>${achievement.comment}</p>
+      <h2>${achievement.message}</h2>
+      <p>${achievement.comment}</p>
 
-            <button class="achievement-button"
-                onclick="closeAchievement()">ありがとう！</button>
-        </div>
-    `;
+      <button class="achievement-button"
+        onclick="closeAchievement()">ありがとう！</button>
+    </div>
+  `;
 
-    popup.style.display = 'flex';
+  popup.style.display = 'flex';
+
+  // 10秒後に自動で閉じる
+  clearTimeout(achievementTimer);
+  achievementTimer = setTimeout(closeAchievement, 10000);
 }
 
 // 通知を閉じる
 function closeAchievement() {
-    const popup = document.getElementById('achievement-popup');
+  clearTimeout(achievementTimer);
 
-    if (popup) {
-        popup.style.display = 'none';
-    }
+  const popup = document.getElementById('achievement-popup');
+
+  if (popup) {
+    popup.style.display = 'none';
+  }
 }
 
 // 達成時間を確認
@@ -95,6 +103,7 @@ function checkAchievement(elapsedSec) {
         let currentCategoryId = null; // 現在選択中のカテゴリID
         let isEditing = false;        // 編集モードフラグ
         let showManualInput = false;  // 手動入力フォームの開閉フラグ
+        let editingLogKey = null; // 編集中の履歴（カテゴリID|日付）
 
         // 初期ロード
         window.onload = function() {
@@ -284,7 +293,7 @@ function checkAchievement(elapsedSec) {
                 `;
             }
 
-            // 作業履歴の集計
+                        // 作業履歴の集計
             const historyData = getAggregatedLogs(cat.id);
             let historyHtml = '';
             if (historyData.length === 0) {
@@ -292,15 +301,44 @@ function checkAchievement(elapsedSec) {
             } else {
                 historyHtml = `<div class="history-list">`;
                 historyData.forEach(h => {
-                    historyHtml += `
-                        <div class="history-item">
-                            <div class="history-meta">
-                                <span class="history-date">${h.date}</span>
-                                <span class="history-duration">${formatDuration(h.duration)}</span>
+                    if (editingLogKey === `${cat.id}|${h.date}`) {
+                        // 編集フォーム
+                        historyHtml += `
+                            <div class="history-item">
+                                <div class="manual-form-group">
+                                    <label for="log-date">日付</label>
+                                    <input type="date" id="log-date" value="${h.date.replace(/\//g, '-')}">
+                                </div>
+                                <div class="manual-form-group">
+                                    <label for="log-minutes">作業時間（分数）</label>
+                                    <input type="number" id="log-minutes" min="0" value="${Math.floor(h.duration / 60)}">
+                                </div>
+                                <div class="manual-form-group">
+                                    <label for="log-note">作業メモ</label>
+                                    <textarea id="log-note" style="height: 60px;">${escapeHtml(h.notes)}</textarea>
+                                </div>
+                                <div class="history-actions">
+                                    <button class="btn btn-success" onclick="saveLogEdit('${cat.id}', '${h.date}')">保存</button>
+                                    <button class="btn btn-secondary" onclick="cancelLogEdit()">キャンセル</button>
+                                    <button class="btn btn-danger" onclick="deleteLog('${cat.id}', '${h.date}')">削除</button>
+                                </div>
                             </div>
-                            <div class="history-notes">${escapeHtml(h.notes) || '（メモなし）'}</div>
-                        </div>
-                    `;
+                        `;
+                    } else {
+                        // 通常の表示
+                        historyHtml += `
+                            <div class="history-item">
+                                <div class="history-meta">
+                                    <span class="history-date">${h.date}</span>
+                                    <span class="history-duration">${formatDuration(h.duration)}</span>
+                                </div>
+                                <div class="history-notes">${escapeHtml(h.notes) || '（メモなし）'}</div>
+                                <div class="history-actions">
+                                    <button class="btn btn-secondary" onclick="startLogEdit('${cat.id}', '${h.date}')">編集</button>
+                                </div>
+                            </div>
+                        `;
+                    }
                 });
                 historyHtml += `</div>`;
             }
@@ -348,6 +386,8 @@ function checkAchievement(elapsedSec) {
                             <textarea id="manual-note" placeholder="例: 先に作業していた15分、など" style="height: 60px;"></textarea>
                         </div>
                         <button class="btn btn-primary" onclick="addManualLog('${cat.id}')">記録を保存する</button>
+
+                        
                     </div>
                 </div>
 
@@ -557,6 +597,59 @@ function checkAchievement(elapsedSec) {
             saveData();
             showManualInput = false; // 保存したらフォームを閉じる
             render(); // 画面全体を再描画して合算や累積値を反映
+        }
+
+        function startLogEdit(categoryId, date) {
+            editingLogKey = `${categoryId}|${date}`;
+            renderMain();
+        }
+
+        function cancelLogEdit() {
+            editingLogKey = null;
+            renderMain();
+        }
+
+        function saveLogEdit(categoryId, oldDate) {
+            const newDate = document.getElementById('log-date').value.replace(/-/g, '/');
+            const minutes = Number(document.getElementById('log-minutes').value);
+            const note = document.getElementById('log-note').value.trim();
+
+            const isTarget = log => log.categoryId === categoryId && log.date === oldDate;
+            const oldDuration = state.logs.filter(isTarget).reduce((sum, log) => sum + log.duration, 0);
+
+            // 分数を変えていなければ、秒の端数を残す
+            const duration = minutes === Math.floor(oldDuration / 60) ? oldDuration : minutes * 60;
+
+            if (!newDate || !Number.isInteger(minutes) || duration <= 0) {
+                alert('日付と時間を正しく入力してください。');
+                return;
+            }
+
+            // その日の記録を、編集後の1件にまとめる
+            state.logs = state.logs.filter(log => !isTarget(log));
+            state.logs.push({
+                id: 'log-edit-' + Date.now(),
+                categoryId,
+                date: newDate,
+                duration,
+                note
+            });
+
+            editingLogKey = null;
+            saveData();
+            render();
+        }
+
+        function deleteLog(categoryId, date) {
+            if (!confirm(`${date} の記録を削除しますか？`)) return;
+
+            state.logs = state.logs.filter(
+                log => !(log.categoryId === categoryId && log.date === date)
+            );
+
+            editingLogKey = null;
+            saveData();
+            render();
         }
 
         /* バックアップ機能 (JSONインポート / エクスポート) */

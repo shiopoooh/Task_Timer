@@ -66,14 +66,19 @@
         }
 
         /* 左サイドバー */
+        /* サイドバーを画面左外に隠す */
         #sidebar {
-            width: 340px;
-            background-color: var(--bg-sidebar);
-            border-right: 1px solid var(--border-color);
-            display: flex;
-            flex-direction: column;
+            position: fixed;
+            left: -340px;
+            top: 0;
+            z-index: 1000;
             height: 100%;
-            flex-shrink: 0;
+            padding-top: 72px;       /* クローズボタンの下に隙間を作る */
+            box-sizing: border-box;  /* 高さがはみ出ないようにする */
+            overflow-y: auto;        /* 内容が多い場合はスクロール */
+            box-shadow: 4px 0 20px rgba(15, 23, 42, 0.15);
+            transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background-color: #ffffff;
         }
 
         .sidebar-header {
@@ -410,6 +415,17 @@
         @media (max-width: 768px) {
             .menu-toggle {
                 display: flex; /* スマホのみハンバーガーボタンを表示 */
+            }
+
+            nav-menu {
+                padding-top: 72px; /* ボタンの下に隙間を作る */
+                box-sizing: border-box;
+            }
+
+            .menu-close {
+                position: absolute;
+                top: 16px;
+                right: 16px;
             }
 
             /* サイドバーを画面左外に隠す */
